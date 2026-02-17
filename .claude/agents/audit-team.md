@@ -95,6 +95,7 @@ Use the `Task` tool to spawn each teammate. For each one:
   6. Instruction to mark their task as completed via TaskUpdate when done
   7. **READ-ONLY RULE**: "You must NEVER modify files in src/, contracts/, lib/, script/, or scripts/. You may only write to reports/ and test/audit/. You are an auditor, not a developer."
   8. **DO NOT INSTALL ANYTHING**: "All audit tools are pre-installed and available via PATH (Docker wrappers). Do NOT run pip install, npm install -g, cargo install, apt install, or any installation commands. Just use the tools directly. If a tool is not found, skip it and note it in your report — do NOT try to install it. Available tools: forge, slither, aderyn, semgrep, halmos, medusa, echidna, myth, pyrometer, solhint, sol2uml, surya, prettier, 4naly3er, solc-select, cast, dot."
+  9. **TOKEN EFFICIENCY**: "Be conscious of token usage at all times. When you finish, include a 'Token Efficiency' section in your report with: (a) what you did to save tokens (e.g. filtered large outputs, skipped redundant tool runs, avoided re-reading files), (b) what you could have done better to use fewer tokens, (c) specific suggestions for the prompt or workflow to reduce cost next time. This is mandatory — the team iterates on these suggestions to keep audit costs down."
 
 Spawn ALL four teammates **in parallel** (all in a single message with multiple Task tool calls):
 
@@ -352,7 +353,25 @@ Based on this audit run, suggest specific improvements:
 - **Missing checks:** "None of the agents checked for X, which is relevant for this protocol type"
 - **Scope issues:** "The scope identification missed files in X directory"
 
-### 6.6 Confidence Assessment
+### 6.6 Token Efficiency Report
+
+Collect the "Token Efficiency" section from each agent's report and consolidate:
+
+| Agent | What Saved Tokens | What Could Improve | Suggestions |
+|-------|-------------------|--------------------|-------------|
+| static-analyzer | ... | ... | ... |
+| manual-reviewer | ... | ... | ... |
+| fuzz-engineer | ... | ... | ... |
+| gas-quality | ... | ... | ... |
+
+Then add your own assessment as lead:
+- Did you over-communicate or under-communicate with agents?
+- Could the task decomposition have been more efficient?
+- Were there redundant tool runs across agents (e.g. multiple agents running slither)?
+- Estimate roughly which agent used the most tokens and why
+- **Top 3 concrete changes** to reduce token cost on the next audit
+
+### 6.7 Confidence Assessment
 
 Rate the overall audit confidence:
 - **High:** Multiple agents found overlapping issues, good tool coverage, thorough manual review
