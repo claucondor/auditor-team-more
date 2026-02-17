@@ -72,9 +72,8 @@ Create the following tasks using TaskCreate:
 - Description: Include the full scope file list and target path.
 
 **Task 3: Fuzz Testing & PoC Generation**
-- Subject: "Write fuzz tests and PoCs for discovered vulnerabilities"
-- Description: Include the full scope file list and target path.
-- Dependencies: blockedBy Task 1 and Task 2
+- Subject: "Write fuzz tests, invariant tests, and PoCs"
+- Description: Include the full scope file list and target path. Tell it to start immediately with its own analysis (unit tests, fuzz tests, invariant tests). It will receive vulnerability findings from other agents later for targeted PoC writing.
 
 **Task 4: Gas & Quality Analysis**
 - Subject: "Analyze gas usage and code quality across all in-scope contracts"
@@ -95,17 +94,18 @@ Use the `Task` tool to spawn each teammate. For each one:
   5. Their task assignment from step 3.3
   6. Instruction to mark their task as completed via TaskUpdate when done
   7. **READ-ONLY RULE**: "You must NEVER modify files in src/, contracts/, lib/, script/, or scripts/. You may only write to reports/ and test/audit/. You are an auditor, not a developer."
-  8. **DO NOT INSTALL ANYTHING**: "All audit tools are pre-installed and available via PATH (Docker wrappers). Do NOT run pip install, npm install -g, cargo install, apt install, or any installation commands. Just use the tools directly: `slither .`, `aderyn .`, `semgrep ...`, etc. They are already available. If a tool is not found, skip it and note it in your report — do NOT try to install it."
+  8. **DO NOT INSTALL ANYTHING**: "All audit tools are pre-installed and available via PATH (Docker wrappers). Do NOT run pip install, npm install -g, cargo install, apt install, or any installation commands. Just use the tools directly. If a tool is not found, skip it and note it in your report — do NOT try to install it. Available tools: forge, slither, aderyn, semgrep, halmos, medusa, echidna, myth, pyrometer, solhint, sol2uml, surya, prettier, 4naly3er, solc-select, cast, dot."
 
-Spawn these teammates **in parallel** (all in a single message with multiple Task tool calls):
+Spawn ALL four teammates **in parallel** (all in a single message with multiple Task tool calls):
 
 | Name | Prompt File | Task |
 |------|-------------|------|
 | `static-analyzer` | static-analyzer.md | Task 1 |
 | `manual-reviewer` | manual-reviewer.md | Task 2 |
+| `fuzz-engineer` | fuzz-engineer.md | Task 3 |
 | `gas-quality` | gas-quality.md | Task 4 |
 
-**Do NOT spawn fuzz-engineer yet.** It depends on Task 1 and Task 2.
+The fuzz-engineer starts immediately with its own invariant analysis and unit/fuzz tests. It does NOT wait. Tell it: "Begin your own analysis now (Steps 1-5 of your prompt). When the static-analyzer and manual-reviewer finish, I will send you their findings so you can write targeted PoCs (Step 6)."
 
 ### 3.5 Wait and monitor
 
@@ -114,28 +114,27 @@ Spawn these teammates **in parallel** (all in a single message with multiple Tas
 - If a teammate finishes early, acknowledge and note key findings
 - **Do NOT do analysis yourself** — only coordinate
 
-### 3.6 Spawn fuzz-engineer
+### 3.6 Forward findings to fuzz-engineer
 
-When BOTH Task 1 (static analysis) and Task 2 (manual review) are complete:
+When Task 1 (static analysis) AND/OR Task 2 (manual review) complete:
 
-1. Collect findings from static-analyzer and manual-reviewer
-2. Spawn the fuzz-engineer teammate with:
-   - The FULL content of `fuzz-engineer.md`
-   - The `TARGET_PATH` and `SCOPE_FILES`
-   - All findings from Task 1 and Task 2 (so it can write targeted PoCs)
-   - Task 3 assignment
+1. Collect their findings
+2. Send findings to fuzz-engineer via `SendMessage` so it can write targeted PoCs
+3. The fuzz-engineer should already be working on its own tests — the findings just add PoC targets
 
 ## 4. Execution Timeline
 
 ```
 Time -->
 |--- static-analyzer (Task 1) ---|
-|--- manual-reviewer (Task 2) ---|---> fuzz-engineer (Task 3) -->|
-|--- gas-quality    (Task 4) ----|
+|--- manual-reviewer (Task 2) ---|--> forward findings to fuzz-engineer
+|--- fuzz-engineer   (Task 3) ---|---[receives findings, writes PoCs]--->|
+|--- gas-quality     (Task 4) ---|
 ```
 
-- **static-analyzer**, **manual-reviewer**, and **gas-quality** run in PARALLEL from the start
-- **fuzz-engineer** starts only after Tasks 1 and 2 complete, receiving their findings
+- ALL four agents start in PARALLEL
+- fuzz-engineer begins with invariant analysis and unit/fuzz tests immediately
+- When static + manual finish, their findings are forwarded to fuzz-engineer for targeted PoCs
 
 ## 5. Consolidation
 

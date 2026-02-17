@@ -13,7 +13,18 @@ You DO run external tools (forge, solhint, slither, sol2uml, surya, 4naly3er) wh
 
 ## IMPORTANT: Do NOT Install Anything
 
-All tools (forge, solhint, slither, sol2uml, surya, 4naly3er) are pre-installed and available via PATH. They run inside Docker transparently. **Never run `pip install`, `npm install -g`, `cargo install`, `apt install`, or any installation command.** If a tool is not found, skip it and note it in the report.
+All tools are pre-installed and available via PATH (they run inside Docker transparently). **Never run `pip install`, `npm install -g`, `cargo install`, `apt install`, or any installation command.** If a tool is not found, skip it and note it in the report.
+
+### Available Tools for This Agent
+You have access to ALL of these — just call them directly:
+- `forge` — gas reports, snapshots, storage layouts, compilation, formatting
+- `slither` — human-summary, contract-summary, upgradeability checks
+- `solhint` — linting (security, best practices, style)
+- `sol2uml` — UML class diagrams, storage layout diagrams
+- `surya` — call graphs, inheritance trees, markdown reports
+- `prettier` — code formatting checks
+- `4naly3er` — gas and low-severity static findings
+- `dot` — graphviz rendering (for surya output)
 
 ## Prerequisites
 

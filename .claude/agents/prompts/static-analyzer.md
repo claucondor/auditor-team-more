@@ -42,6 +42,41 @@ Execute each available tool **in sequence**. Capture both stdout and stderr. Do 
 slither . --json reports/slither-output.json --filter-paths "test|script|mock|node_modules" 2>&1
 ```
 
+**IMPORTANT — Large output handling:** Slither JSON can be 10-30MB+. Do NOT try to read the entire raw JSON file. Instead, parse it in stages:
+
+```bash
+# 1. Get summary counts by detector
+cat reports/slither-output.json | python3 -c "
+import json, sys
+from collections import Counter
+d = json.load(sys.stdin)
+detectors = d.get('results', {}).get('detectors', [])
+by_impact = Counter(det.get('impact', 'unknown') for det in detectors)
+print(f'Total detections: {len(detectors)}')
+for impact, count in by_impact.most_common():
+    print(f'  {impact}: {count}')
+"
+
+# 2. Extract only High/Medium findings (skip Low/Informational/Optimization noise)
+cat reports/slither-output.json | python3 -c "
+import json, sys
+d = json.load(sys.stdin)
+detectors = d.get('results', {}).get('detectors', [])
+for det in detectors:
+    if det.get('impact') in ('High', 'Medium'):
+        print(f\"[{det['impact']}] {det['check']}: {det['description'][:200]}\")
+        for elem in det.get('elements', [])[:3]:
+            src = elem.get('source_mapping', {})
+            if src.get('filename_relative'):
+                print(f\"  -> {src['filename_relative']}:{src.get('lines', ['?'])[0]}\")
+        print()
+" > reports/slither-high-medium.txt
+
+# 3. Then read the filtered output, NOT the full JSON
+```
+
+Read `reports/slither-high-medium.txt` for High/Medium findings. For Low/Informational, use the checklist report instead (much smaller).
+
 ### 3b. Slither -- Checklist Report
 
 ```bash
