@@ -1,0 +1,17 @@
+# Build artifacts
+out/
+cache/
+node_modules/
+
+# Reports (generated per-project, not committed)
+reports/
+
+# Claude Code local state
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker (don't commit the image, only the Dockerfile)
+*.tar

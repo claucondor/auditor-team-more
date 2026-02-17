@@ -1,0 +1,30 @@
+services:
+  audit:
+    build: .
+    image: audit-swarm:latest
+    container_name: audit-swarm
+    volumes:
+      # Mount your Solidity project here
+      - ./project:/audit
+      # Persist reports between runs
+      - ./reports:/audit/reports
+      # Share Claude Code config (optional - for API key)
+      - ~/.claude:/root/.claude-host:ro
+    working_dir: /audit
+    stdin_open: true
+    tty: true
+    environment:
+      - TERM=xterm-256color
+
+  # Quick scan: only static analysis (faster build, smaller image)
+  scan:
+    build:
+      context: .
+      target: base
+    image: audit-swarm:scan
+    volumes:
+      - ./project:/audit
+      - ./reports:/audit/reports
+    working_dir: /audit
+    stdin_open: true
+    tty: true

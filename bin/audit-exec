@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# =============================================================================
+# audit-exec - Transparent Docker wrapper for audit tools
+#
+# This script detects its own filename and runs the corresponding tool
+# inside the audit-swarm Docker container.
+#
+# Usage (via symlink):
+#   ln -s audit-exec slither
+#   ./slither .               # runs: docker run ... slither .
+#
+# Usage (direct):
+#   ./audit-exec slither .    # runs: docker run ... slither .
+# =============================================================================
+
+IMAGE="audit-swarm:latest"
+TOOL="$(basename "$0")"
+
+# If called directly as "audit-exec", the tool is the first argument
+if [ "$TOOL" = "audit-exec" ]; then
+  TOOL="$1"
+  shift
+fi
+
+if [ -z "$TOOL" ]; then
+  echo "Usage: audit-exec <tool> [args...]"
+  echo "   or: Create a symlink and call it directly"
+  exit 1
+fi
+
+# Check if image exists
+if ! docker image inspect "$IMAGE" &>/dev/null; then
+  echo "[audit-swarm] Image not found. Building..."
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  docker build -t "$IMAGE" "$SCRIPT_DIR"
+fi
+
+# Map current directory into the container
+# Use the project root (where foundry.toml or hardhat.config exists) if possible
+PROJECT_DIR="$(pwd)"
+
+# Run the tool inside the container
+exec docker run --rm \
+  -v "${PROJECT_DIR}:/audit" \
+  -w /audit \
+  -e "TERM=${TERM:-xterm-256color}" \
+  "$IMAGE" \
+  "$TOOL" "$@"

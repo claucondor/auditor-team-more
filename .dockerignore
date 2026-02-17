@@ -1,0 +1,6 @@
+node_modules
+reports/*
+.git
+*.md
+!.claude/**
+project/
