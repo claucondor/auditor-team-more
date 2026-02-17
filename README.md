@@ -60,7 +60,7 @@ After setup, when Claude (or you) runs `slither .`, it executes inside Docker au
 
 ## Usage
 
-### Run a Full Audit
+### Run a Full Audit (Anthropic)
 
 ```bash
 # 1. Start a tmux session (required for split-pane agent views)
@@ -70,6 +70,33 @@ tmux new -s audit
 cd ~/audit-swarm
 claude --agent audit-team "audit /path/to/your/solidity/project"
 ```
+
+### Run with GLM (alternative, cheaper)
+
+You can run the swarm using GLM models instead of Anthropic. This uses a compatible API proxy and can significantly reduce costs.
+
+```bash
+# 1. Start tmux
+tmux new -s audit
+
+# 2. Launch with GLM models
+cd ~/audit-swarm
+glm --agent audit-team "audit /path/to/your/solidity/project"
+```
+
+To set up the `glm` alias, add this to your `~/.bashrc` or `~/.zshrc`:
+
+```bash
+alias glm='ANTHROPIC_BASE_URL="https://api.z.ai/api/anthropic" \
+  ANTHROPIC_AUTH_TOKEN="your-api-key-here" \
+  API_TIMEOUT_MS="3000000" \
+  ANTHROPIC_DEFAULT_HAIKU_MODEL="glm-4.5-air" \
+  ANTHROPIC_DEFAULT_SONNET_MODEL="glm-4.7" \
+  ANTHROPIC_DEFAULT_OPUS_MODEL="glm-5" \
+  claude'
+```
+
+Get your API key at [z.ai](https://z.ai). Both `claude` and `glm` work with the same agent configs — the swarm doesn't care which LLM backend powers it.
 
 Each agent appears in its own tmux pane. You can watch them work in real-time.
 
@@ -81,7 +108,12 @@ cd ~/dvdefi && forge build    # make sure it compiles
 
 tmux new -s audit
 cd ~/audit-swarm
+
+# With Anthropic:
 claude --agent audit-team "audit ~/dvdefi"
+
+# Or with GLM (cheaper):
+glm --agent audit-team "audit ~/dvdefi"
 ```
 
 ### Reports
