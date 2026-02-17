@@ -60,35 +60,34 @@ After setup, when Claude (or you) runs `slither .`, it executes inside Docker au
 
 ## Usage
 
-### Run a Full Audit (Anthropic)
+The swarm runs on Claude Code. There are **3 ways** to authenticate — pick whichever you have:
+
+| Method | What you need | Command | Cost |
+|--------|--------------|---------|------|
+| **API Key** | `ANTHROPIC_API_KEY` from [console.anthropic.com](https://console.anthropic.com) | `claude` | Pay per token |
+| **Subscription** | Claude Max or Claude Pro subscription | `claude` | Fixed monthly fee |
+| **GLM** | API key from [z.ai](https://z.ai) | `glm` | Pay per token (cheaper) |
+
+### Option A: Anthropic (API Key or Subscription)
+
+Claude Code handles authentication internally. On first run it will prompt you to log in with your Anthropic account or enter an API key — no environment variables needed.
 
 ```bash
-# 1. Start a tmux session (required for split-pane agent views)
 tmux new -s audit
-
-# 2. Launch the swarm from this repo, pointing at your project
 cd ~/audit-swarm
 claude --agent audit-team "audit /path/to/your/solidity/project"
 ```
 
-### Run with GLM (alternative, cheaper)
+### Option B: GLM (cheaper alternative)
 
-You can run the swarm using GLM models instead of Anthropic. This uses a compatible API proxy and can significantly reduce costs.
+Uses GLM models via a compatible API proxy. **No Anthropic API key needed** — only a z.ai key.
 
-```bash
-# 1. Start tmux
-tmux new -s audit
-
-# 2. Launch with GLM models
-cd ~/audit-swarm
-glm --agent audit-team "audit /path/to/your/solidity/project"
-```
-
-To set up the `glm` alias, add this to your `~/.bashrc` or `~/.zshrc`:
+1. Get your API key at [z.ai](https://z.ai)
+2. Add this alias to your `~/.bashrc` or `~/.zshrc`:
 
 ```bash
 alias glm='ANTHROPIC_BASE_URL="https://api.z.ai/api/anthropic" \
-  ANTHROPIC_AUTH_TOKEN="your-api-key-here" \
+  ANTHROPIC_AUTH_TOKEN="your-z-ai-key-here" \
   API_TIMEOUT_MS="3000000" \
   ANTHROPIC_DEFAULT_HAIKU_MODEL="glm-4.5-air" \
   ANTHROPIC_DEFAULT_SONNET_MODEL="glm-4.7" \
@@ -96,7 +95,16 @@ alias glm='ANTHROPIC_BASE_URL="https://api.z.ai/api/anthropic" \
   claude'
 ```
 
-Get your API key at [z.ai](https://z.ai). Both `claude` and `glm` work with the same agent configs — the swarm doesn't care which LLM backend powers it.
+3. Reload your shell: `source ~/.bashrc`
+4. Run:
+
+```bash
+tmux new -s audit
+cd ~/audit-swarm
+glm --agent audit-team "audit /path/to/your/solidity/project"
+```
+
+All three methods use the exact same agent configs — the swarm doesn't care which LLM backend powers it.
 
 Each agent appears in its own tmux pane. You can watch them work in real-time.
 
@@ -109,11 +117,9 @@ cd ~/dvdefi && forge build    # make sure it compiles
 tmux new -s audit
 cd ~/audit-swarm
 
-# With Anthropic:
-claude --agent audit-team "audit ~/dvdefi"
-
-# Or with GLM (cheaper):
-glm --agent audit-team "audit ~/dvdefi"
+# Pick your method:
+claude --agent audit-team "audit ~/dvdefi"   # Anthropic API key or subscription
+glm --agent audit-team "audit ~/dvdefi"      # GLM (cheaper)
 ```
 
 ### Reports
